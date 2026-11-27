@@ -76,10 +76,14 @@ jobs:
         $GITHUB_WORKSPACE/$DIY_P2_SH
 
     - name: SSH connection to Actions
-      uses: mxschmitt/action-tmate@v3
+      uses: owenthereal/action-upterm@v2.8.1
       if: github.event.inputs.ssh == 'true'
+      timeout-minutes: 90
       with:
-        limit-access-to-actor: false
+        limit-access-to-actor: true
+        upterm-version: v0.41.1
+        wait-timeout-minutes: 30
+        detached: false
 
     - name: Make diffconfig
       run: cd openwrt && ./scripts/diffconfig.sh > diff.config
