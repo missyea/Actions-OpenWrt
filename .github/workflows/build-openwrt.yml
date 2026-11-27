@@ -58,8 +58,10 @@ jobs:
         df -hT $PWD
         RELEASE_TAG=$(curl --fail --silent --show-error \
           --header "Accept: application/vnd.github+json" \
-          https://api.github.com/repos/openwrt/openwrt/releases/latest \
-          | jq -r '.tag_name')
+          'https://api.github.com/repos/openwrt/openwrt/releases?per_page=100' \
+          | jq -r '[.[] | select(.draft == false and .prerelease == false)
+            | .tag_name | select(test("^v25[.]12[.][0-9]+$"))]
+            | max_by(split(".")[-1] | tonumber) // empty')
 
         if [ -z "$RELEASE_TAG" ] || [ "$RELEASE_TAG" = "null" ]; then
           echo "No stable OpenWrt release found" >&2
